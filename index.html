@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mark Six Realistic Mixer - Enhanced</title>
+    <style>
+      :root {
+        --bg-color: #1a1a2e;
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --text-color: #ffffff;
+        --red-ball: radial-gradient(circle at 35% 35%, #ff5e5e, #c0392b);
+        --blue-ball: radial-gradient(circle at 35% 35%, #54a0ff, #2980b9);
+        --green-ball: radial-gradient(circle at 35% 35%, #2ecc71, #27ae60);
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background-image: radial-gradient(
+          circle at 50% 10%,
+          #2a2a4a 0%,
+          #0f0f1a 100%
+        );
+        overflow-y: auto;
+        padding-bottom: 50px;
+        display: block;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+        padding-top: 20px;
+      }
+
+      h1 {
+        font-weight: 300;
+        margin: 0 0 20px;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        font-size: 1.8rem;
+      }
+
+      /* --- 管子區域 --- */
+      .tubes-container {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        position: relative;
+        z-index: 2;
+        margin-bottom: 20px;
+        margin-top: 0;
+      }
+
+      .tube {
+        width: 40px;
+        height: 310px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-bottom: none;
+        box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+        border-radius: 20px 20px 0 0;
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        padding-bottom: 5px;
+        overflow: visible;
+      }
+
+      .tube-ball {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        margin: 1px 0;
+        font-size: 0.75rem;
+        font-weight: bold;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.3);
+        flex-shrink: 0;
+      }
+
+      /* --- 攪拌艙 --- */
+      .mixing-chamber {
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.1),
+          rgba(0, 0, 0, 0.3)
+        );
+        border: 4px solid var(--glass-border);
+        border-radius: 50%;
+        margin: 0 auto 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.5),
+          inset 0 0 30px rgba(0, 0, 0, 0.5);
+        z-index: 1;
+      }
+
+      .mixing-chamber.shake {
+        animation: shake 0.4s infinite;
+      }
+
+      @keyframes shake {
+        0% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(1px, -1px);
+        }
+        50% {
+          transform: translate(-1px, 1px);
+        }
+        75% {
+          transform: translate(1px, 1px);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+
+      .mixing-ball {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        color: white;
+        top: 50%;
+        left: 50%;
+        transform: translate3d(-50%, -50%, 0);
+        will-change: transform, opacity;
+        opacity: 0; /* <<< 這行改一改 */
+      }
+      /* --- 顯示區 --- */
+      .display-panel {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 20px;
+        padding: 20px;
+        border: 1px solid var(--glass-border);
+        margin: 0 10px;
+      }
+
+      .label-text {
+        font-size: 0.9rem;
+        color: #aaa;
+        margin-bottom: 10px;
+        text-align: left;
+        padding-left: 10px;
+        text-transform: uppercase;
+      }
+
+      .results-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        min-height: 60px;
+        margin-bottom: 20px;
+      }
+
+      .result-ball {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        transform: scale(0);
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .result-ball.show {
+        transform: scale(1);
+      }
+
+      .sorted-ball {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        color: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        font-size: 0.9rem;
+      }
+
+      .sorted-ball.special {
+        border: 2px solid gold;
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+      }
+
+      .red {
+        background: var(--red-ball);
+      }
+      .blue {
+        background: var(--blue-ball);
+      }
+      .green {
+        background: var(--green-ball);
+      }
+
+      /* 按鈕 */
+      .btn {
+        background: linear-gradient(135deg, #e94560 0%, #c0392b 100%);
+        border: none;
+        padding: 15px 50px;
+        color: white;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        transition: all 0.3s;
+      }
+      .btn.stop-mode {
+        background: linear-gradient(135deg, #ff9f43 0%, #ee5253 100%);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .btn:disabled {
+        background: #555;
+        animation: none;
+      }
+
+      .special-badge {
+        position: absolute;
+        top: -10px;
+        right: -5px;
+        background: gold;
+        color: black;
+        font-size: 0.6rem;
+        padding: 2px 6px;
+        border-radius: 10px;
+      }
+      .plus-sign {
+        font-size: 1.5rem;
+        color: #fff;
+        display: flex;
+        align-items: center;
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 1.5rem;
+          margin-bottom: 15px;
+        }
+        .tube {
+          width: 17%;
+          height: 300px;
+        }
+        .mixing-chamber {
+          width: 220px;
+          height: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>MARK SIX MIXER</h1>
+
+      <div class="tubes-container" id="tubesArea"></div>
+
+      <div class="mixing-chamber" id="mixer"></div>
+
+      <button class="btn" id="ctrlBtn">START DRAW</button>
+
+      <div class="display-panel">
+        <div class="label-text">Drawing Order (攪珠次序)</div>
+        <div class="results-row" id="drawRow"></div>
+        <div
+          style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 10px 0"
+        ></div>
+        <div class="label-text">Sorted Order (由小至大)</div>
+        <div class="results-row" id="sortedRow"></div>
+      </div>
+    </div>
+
+    <script>
+      // 顏色分佈
+      const colors = {
+        red: [1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35, 40, 45, 46],
+        blue: [3, 4, 9, 10, 14, 15, 20, 25, 26, 31, 36, 37, 41, 42, 47, 48],
+        green: [5, 6, 11, 16, 17, 21, 22, 27, 28, 32, 33, 38, 39, 43, 44, 49],
+      };
+      function getColor(n) {
+        if (colors.red.includes(n)) return "red";
+        if (colors.blue.includes(n)) return "blue";
+        return "green";
+      }
+
+      const tubesArea = document.getElementById("tubesArea");
+      const mixer = document.getElementById("mixer");
+      const btn = document.getElementById("ctrlBtn");
+      const drawRow = document.getElementById("drawRow");
+      const sortedRow = document.getElementById("sortedRow");
+
+      let isRunning = false;
+      let fastForward = false;
+      let readyToReset = false;
+
+      // 物理狀態
+      let physicsBalls = [];
+      let ballStateByNum = {};
+      let physicsRunning = false;
+
+      const CHAMBER_RADIUS = 110; // px，攪珠艙內有效半徑
+      const MAX_SPEED = 4; // 每 frame 最大速度
+
+      let drawnNumbers = [];
+      let sortedNumbers = [];
+
+      function init() {
+        tubesArea.innerHTML = "";
+        mixer.innerHTML = "";
+        tubesArea.style.opacity = "1";
+        physicsBalls = [];
+        ballStateByNum = {};
+
+        // 建立 5 條管
+        for (let t = 0; t < 5; t++) {
+          const tube = document.createElement("div");
+          tube.className = "tube";
+          tube.id = `tube-${t}`;
+          tubesArea.appendChild(tube);
+        }
+
+        // 49 粒球：管 + 攪珠艙
+        for (let i = 1; i <= 49; i++) {
+          // 管內球
+          const ball = document.createElement("div");
+          ball.className = `tube-ball ${getColor(i)}`;
+          ball.textContent = i;
+          let tubeIdx = Math.floor((i - 1) / 10);
+          if (tubeIdx > 4) tubeIdx = 4;
+          document.getElementById(`tube-${tubeIdx}`).appendChild(ball);
+
+          // 攪珠艙內的球
+          const mixBall = document.createElement("div");
+          mixBall.className = `mixing-ball ${getColor(i)}`;
+          mixBall.textContent = i;
+          mixBall.id = `mix-${i}`;
+          mixer.appendChild(mixBall);
+
+          // 隨機初始位置（以中心為 0,0）
+          const angle = Math.random() * Math.PI * 2;
+          const r = Math.random() * (CHAMBER_RADIUS - 20);
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+
+          const vx = (Math.random() - 0.5) * 2;
+          const vy = (Math.random() - 0.5) * 2;
+
+          const state = {
+            num: i,
+            el: mixBall,
+            x,
+            y,
+            vx,
+            vy,
+            active: true,
+          };
+          physicsBalls.push(state);
+          ballStateByNum[i] = state;
+
+          mixBall.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x}px, ${y}px, 0)`;
+        }
+      }
+
+      function startPhysics() {
+        physicsRunning = true;
+        requestAnimationFrame(stepPhysics);
+      }
+
+      function stopPhysics() {
+        physicsRunning = false;
+      }
+
+      function stepPhysics() {
+        if (!physicsRunning) return;
+
+        physicsBalls.forEach((b) => {
+          if (!b.active) return;
+
+          // 少少「氣流」隨機
+          b.vx += (Math.random() - 0.5) * 0.3;
+          b.vy += (Math.random() - 0.5) * 0.3;
+
+          // 限速
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > MAX_SPEED) {
+            const scale = MAX_SPEED / speed;
+            b.vx *= scale;
+            b.vy *= scale;
+          }
+
+          b.x += b.vx;
+          b.y += b.vy;
+
+          // 圓形邊界反彈
+          const dist = Math.hypot(b.x, b.y);
+          if (dist > CHAMBER_RADIUS) {
+            const nx = b.x / dist;
+            const ny = b.y / dist;
+            // 反射速度向量
+            const dot = b.vx * nx + b.vy * ny;
+            b.vx -= 2 * dot * nx;
+            b.vy -= 2 * dot * ny;
+            // 黏返邊界上
+            b.x = nx * CHAMBER_RADIUS;
+            b.y = ny * CHAMBER_RADIUS;
+          }
+
+          b.el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${b.x}px, ${b.y}px, 0)`;
+        });
+
+        requestAnimationFrame(stepPhysics);
+      }
+
+      // 抽中某粒球：由攪珠艙飛去出口（底部附近）再淡出
+      function ejectBall(num) {
+        const state = ballStateByNum[num];
+        if (!state || !state.active) return;
+        state.active = false;
+
+        const el = state.el;
+        // 用 transition 做飛出
+        el.style.transition =
+          "transform 0.8s cubic-bezier(.25,.8,.25,1), opacity 0.8s ease";
+
+        const exitY = CHAMBER_RADIUS + 30; // 略為超出底部
+        const exitX = 0; // 中間出口
+
+        el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${exitX}px, ${exitY}px, 0) scale(1.1)`;
+
+        // 稍後淡出
+        setTimeout(() => {
+          el.style.opacity = "0";
+        }, 50);
+      }
+
+      // smartWait：如果 fastForward = true 即刻完成
+      function smartWait(ms) {
+        return new Promise((resolve) => {
+          if (fastForward) {
+            resolve();
+            return;
+          }
+          let elapsed = 0;
+          const step = 50;
+          const timer = setInterval(() => {
+            elapsed += step;
+            if (fastForward || elapsed >= ms) {
+              clearInterval(timer);
+              resolve();
+            }
+          }, step);
+        });
+      }
+
+      function addDrawResult(num, isSpecial) {
+        if (isSpecial) {
+          const plus = document.createElement("div");
+          plus.className = "plus-sign";
+          plus.innerText = "+";
+          drawRow.appendChild(plus);
+        }
+        const wrap = document.createElement("div");
+        wrap.style.position = "relative";
+
+        const ball = document.createElement("div");
+        ball.className = `result-ball ${getColor(num)}`;
+        ball.innerText = num;
+        wrap.appendChild(ball);
+
+        if (isSpecial) {
+          const badge = document.createElement("div");
+          badge.className = "special-badge";
+          badge.innerText = "特別";
+          wrap.appendChild(badge);
+        }
+
+        drawRow.appendChild(wrap);
+        setTimeout(() => ball.classList.add("show"), 50);
+      }
+
+      function updateSortedRow(specialNum) {
+        sortedRow.innerHTML = "";
+        sortedNumbers.forEach((n) => {
+          const ball = document.createElement("div");
+          ball.className = `sorted-ball ${getColor(n)}`;
+          ball.innerText = n;
+          sortedRow.appendChild(ball);
+        });
+
+        if (specialNum !== null) {
+          const div = document.createElement("div");
+          div.style.width = "2px";
+          div.style.background = "rgba(255,255,255,0.3)";
+          div.style.margin = "0 10px";
+          sortedRow.appendChild(div);
+
+          const sBall = document.createElement("div");
+          sBall.className = `sorted-ball special ${getColor(specialNum)}`;
+          sBall.innerText = specialNum;
+          sortedRow.appendChild(sBall);
+        }
+      }
+
+      async function startProcess() {
+        isRunning = true;
+        fastForward = false;
+        readyToReset = false;
+
+        btn.innerText = "STOP (即時結果)";
+        btn.classList.add("stop-mode");
+
+        drawRow.innerHTML = "";
+        sortedRow.innerHTML = "";
+        drawnNumbers = [];
+        sortedNumbers = [];
+        tubesArea.style.opacity = "0.2";
+
+        // 👉 新增：開始前先顯示攪珠艙內所有球
+        physicsBalls.forEach((b) => {
+          b.el.style.opacity = "1";
+        });
+
+        // 開始物理攪拌 + mixer 搖晃
+        startPhysics();
+        mixer.classList.add("shake");
+
+        // 預熱：1.2s - 2s
+        await smartWait(1200 + Math.random() * 800);
+
+        const pool = Array.from({ length: 49 }, (_, i) => i + 1);
+
+        for (let i = 0; i < 7; i++) {
+          // 每粒球之間 1.7s - 2.3s，如按 STOP 會快極多
+          await smartWait(1700 + Math.random() * 600);
+
+          const idx = Math.floor(Math.random() * pool.length);
+          const num = pool[idx];
+          pool.splice(idx, 1);
+
+          ejectBall(num); // 視覺飛出
+
+          drawnNumbers.push(num);
+          if (i < 6) {
+            sortedNumbers.push(num);
+            sortedNumbers.sort((a, b) => a - b);
+          }
+
+          addDrawResult(num, i === 6);
+          updateSortedRow(i === 6 ? num : null);
+        }
+
+        // 停止攪拌
+        mixer.classList.remove("shake");
+        stopPhysics();
+
+        isRunning = false;
+        fastForward = false;
+        readyToReset = true;
+
+        btn.classList.remove("stop-mode");
+        btn.innerText = "RESET / START";
+      }
+
+      function resetGame() {
+        stopPhysics();
+        isRunning = false;
+        fastForward = false;
+        readyToReset = false;
+        mixer.classList.remove("shake");
+
+        init();
+        drawRow.innerHTML = "";
+        sortedRow.innerHTML = "";
+        tubesArea.style.opacity = "1";
+        btn.innerText = "START DRAW";
+      }
+
+      function handleButtonClick() {
+        if (!isRunning && !readyToReset) {
+          // 第一次 or 重新開局 → 開始攪珠
+          startProcess();
+        } else if (isRunning) {
+          // 進行中 → 變成 fast forward
+          fastForward = true;
+          btn.innerText = "FAST RESULT...";
+        } else if (!isRunning && readyToReset) {
+          // 抽完一輪 → reset
+          resetGame();
+        }
+      }
+
+      // 初始化
+      init();
+      btn.addEventListener("click", handleButtonClick);
+    </script>
+  </body>
+</html>
